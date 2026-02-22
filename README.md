@@ -29,6 +29,77 @@ chmod +x scripts/05-binary-checks.sh scripts/07-ats-check.sh
 ./scripts/07-ats-check.sh /path/to/App.app/Info.plist
 ```
 
+## How to Use
+
+### 1. Setup
+
+```bash
+# Install Frida on your Mac
+pip3 install frida-tools
+
+# Install Frida server on jailbroken device
+# Download matching version from: https://github.com/frida/frida/releases
+# Copy to device and run:
+# scp frida-server root@<device-ip>:/usr/sbin/frida-server
+# ssh root@<device-ip> "chmod +x /usr/sbin/frida-server && frida-server &"
+
+# Find your app's bundle ID
+frida-ps -Ua
+```
+
+### 2. Running Frida Scripts (Tests 01, 02, 03, 09, 10)
+
+```bash
+# Spawn app and inject script
+frida -U -f com.example.app -l scripts/01-root-detection-bypass.js --no-pause
+
+# Attach to already-running app
+frida -U -n "AppName" -l scripts/02-ssl-pinning-bypass.js
+
+# Replace the script name for each test:
+# 01-root-detection-bypass.js   → Root/jailbreak detection
+# 02-ssl-pinning-bypass.js      → SSL pinning bypass
+# 03-runtime-injection.js       → Runtime code injection
+# 09-sensitive-info-logs.js     → Log monitoring for sensitive data
+# 10-local-storage.js           → Local storage inspection
+```
+
+### 3. Running Shell Scripts (Tests 05, 07)
+
+```bash
+# Make scripts executable (one-time)
+chmod +x scripts/05-binary-checks.sh scripts/07-ats-check.sh
+
+# Test 05 — Check binary protections (PIE, Stack Canary, ARC)
+# Extract IPA first: unzip App.ipa -d App/
+./scripts/05-binary-checks.sh /path/to/App.app/AppBinary
+
+# Test 07 — Check ATS configuration
+./scripts/07-ats-check.sh /path/to/App.app/Info.plist
+```
+
+### 4. Manual Guides (Tests 04, 06, 08)
+
+Open the markdown files and follow the step-by-step instructions:
+
+```bash
+# Test 04 — Tampering & repatching with Frida Gadget + Sideloadly
+open scripts/04-tampering-repatching.md
+
+# Test 06 — Keyboard cache testing
+open scripts/06-keyboard-cache.md
+
+# Test 08 — Background snapshot leakage
+open scripts/08-background-image-caching.md
+```
+
+### 5. Update Results
+
+After running each test, update the **Status** column in the checklist below:
+- Change `TODO` → `PASS` if the control is properly implemented
+- Change `TODO` → `FAIL` if the control is missing or bypassable
+- Add notes in a comment beside the status if needed
+
 ## Test Case Checklist
 
 | # | Test Name | Script / Guide | Method | Expected Result | Status |
