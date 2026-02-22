@@ -33,6 +33,8 @@ chmod +x scripts/05-binary-checks.sh scripts/07-ats-check.sh
 
 ### 1. Setup
 
+> **Windows user?** See the [Windows Setup](#windows-setup) section below.
+
 ```bash
 # Install Frida on your Mac
 pip3 install frida-tools
@@ -99,6 +101,39 @@ After running each test, update the **Status** column in the checklist below:
 - Change `TODO` → `PASS` if the control is properly implemented
 - Change `TODO` → `FAIL` if the control is missing or bypassable
 - Add notes in a comment beside the status if needed
+
+---
+
+## Windows Setup
+
+Everything works on Windows — here's what to install:
+
+| Tool | Install |
+|------|---------|
+| Python 3 | https://python.org |
+| Frida | `pip install frida-tools` |
+| lief (binary checks) | `pip install lief` |
+| Sideloadly | https://sideloadly.io (Windows version available) |
+
+### Running on Windows
+
+```powershell
+# Run the interactive runner (PowerShell)
+.\run.ps1
+
+# Or run individual Frida scripts manually
+frida -U -f com.example.app -l scripts\01-root-detection-bypass.js --no-pause
+
+# Binary checks (Python instead of shell script)
+python scripts\05-binary-checks.py C:\path\to\App.ipa
+
+# ATS check (Python instead of shell script)
+python scripts\07-ats-check.py C:\path\to\App.ipa
+```
+
+> **Note:** The `.sh` shell scripts are macOS only. Use the `.py` equivalents on Windows:
+> - `05-binary-checks.sh` → `05-binary-checks.py`
+> - `07-ats-check.sh` → `07-ats-check.py`
 
 ## Test Case Checklist
 
